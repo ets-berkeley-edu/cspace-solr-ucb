@@ -53,6 +53,14 @@ README.md - this file.
 refresh.log - cumulative log of refreshes.
 
 
+#### Making changes
+
+Changes reach `main` only through a pull request. Push your branch to this repository, not to a fork:
+Claude reviews each pull request, but it skips forks and drafts.
+
+Both review checks must pass before you can merge. If Claude finds a serious security problem, someone in
+RTL Ops has to approve before the merge. Changes to anything in `.github/` always need an RTL Ops approval.
+
 #### Initial Installation and Maintenance of ETL pipelines on RTL VMs (Ubuntu)
 
 The following steps will setup the Solr ETL for UCB in ~APP_USER.
@@ -67,7 +75,7 @@ running the SQL would require tunneling, and be very, very slow. One _could_, th
 ssh cspace-dev.cspace.berkeley.edu
 sudo su - APP_USER
 # assumes that Solr is up and running, see above
-git clone https://github.com/cspace-deployment/cspace-solr-ucb
+git clone https://github.com/ets-berkeley-edu/cspace-solr-ucb
 ./cspace-solr-ucb/utilities/redeploy-etl.sh
 #
 # To simply update the ETL code for a single tenant, providing that the updated code is
