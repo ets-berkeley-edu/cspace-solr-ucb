@@ -18,7 +18,7 @@ jobs:
       pull-requests: write
       id-token: write
       actions: read # the security-signoff job checks who approved it
-    uses: ets-berkeley-edu/claude-pr-review/.github/workflows/claude-review.yml@950ece0e1d9add2e34976ed574fc61f9923495f7 # claude-pr-review main, 2026-12-22
+    uses: ets-berkeley-edu/claude-pr-review/.github/workflows/claude-review.yml@950ece0e1d9add2e34976ed574fc61f9923495f7 # v1.0.0
     secrets:
       aws-role-arn: ${{ secrets.CLAUDE_REVIEW_AWS_ROLE_ARN }}
       # Required for public repos: serious findings outside the PR's changes go here privately, not in comments.
@@ -28,3 +28,5 @@ jobs:
     #   aws-region: us-west-2
     #   model: us.anthropic.claude-sonnet-5-5   # the role must allow this model too (BedrockModel parameter)
     #   extra-instructions: "Also check that new endpoints enforce the instructor/admin role checks."
+    with:
+      extra-instructions: "Treat any flaw that could make withheld, restricted or sensitive records or images public as a security issue (category 2), not a correctness bug, including in code this PR doesn't change."
