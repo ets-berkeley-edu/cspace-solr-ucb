@@ -43,7 +43,7 @@ READ_TIMEOUT = 60
 RETRIES = 3
 # Serena's WAF (AWS's common rule set, NoUserAgent_HEADER) answers a request without a User-Agent with a bare 403,
 # before Serena sees it, and http.client sends none: QA's first Serena step failed that way ("ping: 403", Nov 5, 2026).
-USER_AGENT = 'cspace-solr-ucb-serena-refresh/1 (+https://github.com/cspace-deployment/cspace-solr-ucb)'
+USER_AGENT = 'cspace-solr-ucb-serena-refresh/1 (+https://github.com/ets-berkeley-edu/cspace-solr-ucb)'
 RETRY_DELAY = float(os.environ.get('SERENA_RETRY_DELAY_SECONDS', '2'))  # doubled for each retry
 DEFAULT_POLL_SECONDS = float(os.environ.get('SERENA_POLL_SECONDS', '15'))  # until Serena says
 DEFAULT_STEP_TIMEOUT_SECONDS = 1800

@@ -70,7 +70,7 @@ these instructions.
 #
 # let's assume that for now you'll put the solr8 data in your home directory.
 cd ~
-git clone https://github.com/cspace-deployment/cspace-solr-ucb
+git clone https://github.com/ets-berkeley-edu/cspace-solr-ucb
 
 # 2. Get solr8 (google 'install solr8')
 wget ....
@@ -92,7 +92,7 @@ bin/solr start
 # NB: clone the cspace-solr-ucb repo if you haven't already
 #
 cd ~
-git clone https://github.com/cspace-deployment/cspace-solr-ucb
+git clone https://github.com/ets-berkeley-edu/cspace-solr-ucb
 cd ~/cspace-solr-ucb/solr-cores/utilities
 # IMPORTANT! you'll need to edit the SOLR_CMD in makesolrcores.sh to match where you put solr
 vi makesolrcores.sh
