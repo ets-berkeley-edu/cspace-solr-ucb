@@ -33,6 +33,17 @@ mimetypes = {'application/pdf': 'document',
 
 runtype = sys.argv[3]  # generate media for public or internal
 
+# the textures each 3D model names (CSW-1059), from find3dTextures.py: optional, and only for the public core
+textures_of_model = defaultdict(list)
+if runtype == 'public' and len(sys.argv) > 5:
+    with open(sys.argv[5], 'r') as TEXTURES:
+        for model, texture in csv.reader(TEXTURES, delimiter=delim):
+            textures_of_model[model].append(texture)
+all_textures = {texture for textures in textures_of_model.values() for texture in textures}
+media_of_texture = {}  # texture -> its Media CSID: the first Media record seen for it, as in media_of_blob
+objects_of_texture = defaultdict(set)  # texture -> the objects it, or a model that names it, is related to
+withheld_textures = set()
+
 # nb: these indexes are all offest by 2 -- the list they are used in is sliced
 fcpcol = 39
 contextofusecol = 13
@@ -42,16 +53,16 @@ objectlegacydeptcol = 2
 
 def blobmedia(object_blobs):
     """blobmedia_ss for one document (CSW-1027): '<blob CSID>:<media CSID>' for each Blob in its Blob fields
-    (blob_ss, card_ss, primaryimage_s, video_csid_ss, audio_csid_ss, d3_csid_ss), once each.
+    (blob_ss, card_ss, primaryimage_s, video_csid_ss, audio_csid_ss, d3_csid_ss, d3_texture_csid_ss), once each.
     The placeholder image never carries a Media CSID: it stands in for restricted media."""
     pairs = []
     seen_blobs = set()
-    for column in ['images', 'legacy documentation', 'primary', 'video_csids', 'audio_csids', '3D_csids']:
+    for column in ['images', 'legacy documentation', 'primary', 'video_csids', 'audio_csids', '3D_csids', '3D_textures']:
         for blobcsid in object_blobs[column]:
             if blobcsid == '' or blobcsid in seen_blobs:
                 continue
             seen_blobs.add(blobcsid)
-            mediacsid = '' if blobcsid == restricted_csid else media_of_blob.get(blobcsid, '')
+            mediacsid = '' if blobcsid == restricted_csid else media_of_blob.get(blobcsid) or media_of_texture.get(blobcsid, '')
             pairs.append('%s:%s' % (blobcsid, mediacsid))
     return '|'.join(pairs)
 
@@ -61,6 +72,34 @@ def check(string_to_check, pattern):
         return True
     else:
         return False
+
+
+def withheld(line):
+    """Whether the images of the object in this metadata row are withheld from the public core."""
+    rest = line[2:]
+    # for US sites...
+    if not check(rest[fcpcol], 'United States'):
+        return False
+    line_as_string = ' '.join(line)
+    # if context of use field contains the word burial
+    # if object name contains something like "charm stone"
+    # belt-and-suspenders: restrict if 'human remains' or charmstone or NAGPRA appear anywhere...
+    return check(rest[contextofusecol], 'burial') or \
+        check(rest[objectnamecol], 'charm stone') or check(rest[objectnamecol], 'charmstone') or \
+        check(rest[objectlegacydeptcol], 'Associated Funerary Objects') or \
+        check(line_as_string, 'Human Remains') or \
+        check(line_as_string, 'charm stone') or check(line_as_string, 'charmstone') or \
+        check(line_as_string, 'Associated Funerary Objects')
+
+
+def object_textures(object_blobs):
+    """The textures of an object's public 3D models, in order, once each: only images, and never a withheld one."""
+    textures = []
+    for model in object_blobs['3D_csids']:
+        for texture in textures_of_model.get(model, []):
+            if texture in media_of_texture and texture not in withheld_textures and texture not in textures:
+                textures.append(texture)
+    return textures
 
 
 writer = csv.writer(open(sys.argv[4], "w"), delimiter=delim, quoting=csv.QUOTE_NONE, quotechar=chr(255), escapechar='\\')
@@ -125,10 +164,24 @@ with open(sys.argv[1], 'r') as MEDIA:
             blobs[objectcsid]['3D_csids'] = []
             blobs[objectcsid]['3D_md5s'] = []
             blobs[objectcsid]['3D_mimetypes'] = []
+            blobs[objectcsid]['3D_textures'] = []
             blobs[objectcsid]['media_available'] = []
             blobs[objectcsid]['mimetypes'] = []
             blobs[objectcsid]['primary'] = ''
             blobs[objectcsid]['primary_md5'] = ''
+
+        if blobcsid in all_textures:
+            objects_of_texture[blobcsid].add(objectcsid)
+            if check(objectstatus, 'culturally'):
+                withheld_textures.add(blobcsid)
+            if mimetype.startswith('image/'):
+                media_of_texture.setdefault(blobcsid, mediacsid)
+
+        # every object a model is related to counts, even one the model isn't public for
+        for texture in textures_of_model.get(blobcsid, []):
+            objects_of_texture[texture].add(objectcsid)
+            if check(objectstatus, 'culturally'):
+                withheld_textures.add(texture)
 
         # if this run is to generate the public datastore, use the restricted image if this blob is restricted.
         if runtype == 'public' and ispublic != 'public':
@@ -173,6 +226,27 @@ with open(sys.argv[1], 'r') as MEDIA:
         if not check(blobs[objectcsid]['type'], media_type): blobs[objectcsid]['type'].append(media_type)
         if not check(blobs[objectcsid]['restrictions'], ispublic): blobs[objectcsid]['restrictions'].append(ispublic)
 
+# A texture is left out of the public core when the images of any object it belongs to are withheld (CSW-1059):
+# an object related to a model that names it, public or not, or to its own Media record. An object that isn't in the public
+# core counts too: this script can't tell why it was left out.
+if all_textures:
+    textures_of_object = defaultdict(set)
+    for texture, objectcsids in objects_of_texture.items():
+        for objectcsid in objectcsids:
+            textures_of_object[objectcsid].add(texture)
+    with open(sys.argv[2], 'r') as METADATA:
+        for line in csv.reader(METADATA, delimiter=delim, quoting=csv.QUOTE_NONE, quotechar=chr(255)):
+            if line[1] in textures_of_object and not withheld(line):
+                del textures_of_object[line[1]]
+    withheld_textures.update(*textures_of_object.values())
+    count['3D textures'] = len(all_textures)
+    count['3D textures withheld'] = len(withheld_textures)
+    for texture in sorted(withheld_textures):
+        print('3D texture %s left out: the images of an object it belongs to are withheld, or the object is not in the public core' % texture)
+    for texture in sorted(all_textures - set(media_of_texture)):
+        count['3D textures without an image Media record'] += 1
+        print('3D texture %s left out: no image Media record related to an object' % texture)
+
 # die "couldn't open metadata file sys.arg[1]"
 
 with open(sys.argv[2], 'r') as METADATA:
@@ -187,32 +261,23 @@ with open(sys.argv[2], 'r') as METADATA:
         # handle header line
         if id == 'id':
             header = line + u'blob_ss,blob_md5_ss,card_ss,card_md5_ss,primaryimage_s,primaryimage_md5_s,imagetype_ss,restrictions_ss,hasimages_s,video_csid_ss,video_md5_ss,video_mimetype_ss,audio_csid_ss,audio_md5_ss,audio_mimetype_ss,d3_csid_ss,d3_md5_ss,d3_mimetype_ss,media_available_ss,mimetypes_ss,blobmedia_ss'.split(',')
+            if runtype == 'public':
+                header.append('d3_texture_csid_ss')
             writer.writerow(header)
             continue
         count['metadata'] += 1
         mediablobs = line
         if objectcsid in blobs:
             if runtype == 'public':
-                # for US sites...
-                if check(rest[fcpcol], 'United States') and blobs[objectcsid]['images'] != []:
-                    line_as_string = ' '.join(line)
-                    # if context of use field contains the word burial
-                    # if object name contains something like "charm stone"
-                    # belt-and-suspenders: restrict if 'human remains' or charmstone or NAGPRA appear anywhere...
-                    if check(rest[contextofusecol], 'burial') or \
-                            check(rest[objectnamecol], 'charm stone') or check(rest[objectnamecol], 'charmstone') or \
-                            check(rest[objectlegacydeptcol], 'Associated Funerary Objects') or \
-                            check(line_as_string, 'Human Remains') or \
-                            check(line_as_string, 'charm stone') or check(line_as_string, 'charmstone') or \
-                            check(line_as_string, 'Associated Funerary Objects'):
-
-                        # if the *object* is one of the restricted type, remove *all* image media, and use the placeholder
-                        blobs[objectcsid]['images'] = [ restricted_csid ]
-                        blobs[objectcsid]['image_md5s'] = [ restricted_md5 ]
-                        # the primary image is one of those images: it gets the placeholder too
-                        if blobs[objectcsid]['primary']:
-                            blobs[objectcsid]['primary'] = [ restricted_csid ]
-                            blobs[objectcsid]['primary_md5'] = [ restricted_md5 ]
+                # if the *object* is one of the restricted type, remove *all* image media, and use the placeholder
+                if blobs[objectcsid]['images'] != [] and withheld(line):
+                    blobs[objectcsid]['images'] = [ restricted_csid ]
+                    blobs[objectcsid]['image_md5s'] = [ restricted_md5 ]
+                    # the primary image is one of those images: it gets the placeholder too
+                    if blobs[objectcsid]['primary']:
+                        blobs[objectcsid]['primary'] = [ restricted_csid ]
+                        blobs[objectcsid]['primary_md5'] = [ restricted_md5 ]
+                blobs[objectcsid]['3D_textures'] = object_textures(blobs[objectcsid])
 
             # insert list of blobs, etc. as final columns
             if not blobs[objectcsid]['hasimages'] == 'yes': blobs[objectcsid]['hasimages'] = 'no'
@@ -230,6 +295,8 @@ with open(sys.argv[2], 'r') as METADATA:
             for column in 'images,image_md5s,legacy documentation,legacy documentation md5s,primary,primary_md5,type,restrictions,hasimages,video_csids,video_md5s,video_mimetypes,audio_csids,audio_md5s,audio_mimetypes,3D_csids,3D_md5s,3D_mimetypes,media_available,mimetypes'.split(','):
                 mediablobs.append('|'.join(blobs[objectcsid][column]))
             mediablobs.append(blobmedia(blobs[objectcsid]))
+            if runtype == 'public':
+                mediablobs.append('|'.join(blobs[objectcsid]['3D_textures']))
 
             count['object type: ' + ','.join(sorted(blobs[objectcsid]['type']))] += 1
             count['object restrictions: ' + ','.join(sorted(blobs[objectcsid]['restrictions']))] += 1
@@ -242,6 +309,8 @@ with open(sys.argv[2], 'r') as METADATA:
             mediablobs += [u'no']
             mediablobs += [u''] * 11
             mediablobs += [u'']  # blobmedia_ss
+            if runtype == 'public':
+                mediablobs += [u'']  # d3_texture_csid_ss
 
         for i, m in enumerate(mediablobs):
             if type(m) == type(0):

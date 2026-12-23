@@ -1,0 +1,20 @@
+== first night
+3D textures: model model-cut not read: OSError
+3D textures: model model-error not read: HTTP 502
+3D textures: model model-unserved not read: Serena answered with image/svg+xml
+3D textures: model model-none names no texture on the image server
+3D textures: 7 public models, 4 read, 4 textures
+== second night: only the models not read are asked for again
+the same textures
+== Serena down
+3D textures: model model-cut not read: URLError
+3D textures: model model-error not read: URLError
+3D textures: model model-unserved not read: URLError
+3D textures: model model-none names no texture on the image server
+3D textures: 7 public models, 4 read, 4 textures
+the same textures
+== no SERENA_BASE_URL, and no cache
+3D textures: 7 models not read: SERENA_BASE_URL is empty
+3D textures: 7 public models, 0 read, 0 textures
+0
+usage: exit 2

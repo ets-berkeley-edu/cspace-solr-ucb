@@ -1,0 +1,7 @@
+2 /pahma/imageserver/blobs/model-cut/content User-Agent
+2 /pahma/imageserver/blobs/model-error/content User-Agent
+1 /pahma/imageserver/blobs/model-none/content User-Agent
+1 /pahma/imageserver/blobs/model-one/content User-Agent
+1 /pahma/imageserver/blobs/model-split/content User-Agent
+1 /pahma/imageserver/blobs/model-two/content User-Agent
+2 /pahma/imageserver/blobs/model-unserved/content User-Agent

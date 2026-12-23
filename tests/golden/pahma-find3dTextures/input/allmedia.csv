@@ -1,0 +1,11 @@
+objectcsid	objectnumber	mediacsid	description	name	creatorrefname	creator	blobcsid	copyrightstatement	identificationnumber	rightsholderrefname	rightsholder	contributor	approvedforweb	pahmatmslegacydepartment	objectstatus	primarydisplay	mimetype	md5
+obj-1	num-obj-1	media-model-one	photo	f		Photographer A	model-one		id-model-one				t		accessioned	f	model/x3d+xml	md5-model-one
+obj-1	num-obj-1	media-model-two	photo	f		Photographer A	model-two		id-model-two				t		accessioned	f	model/x3d+xml	md5-model-two
+obj-1	num-obj-1	media-model-split	photo	f		Photographer A	model-split		id-model-split				t		accessioned	f	model/x3d+xml	md5-model-split
+obj-1	num-obj-1	media-model-none	photo	f		Photographer A	model-none		id-model-none				t		accessioned	f	model/x3d+xml	md5-model-none
+obj-1	num-obj-1	media-model-cut	photo	f		Photographer A	model-cut		id-model-cut				t		accessioned	f	model/x3d+xml	md5-model-cut
+obj-1	num-obj-1	media-model-error	photo	f		Photographer A	model-error		id-model-error				t		accessioned	f	model/x3d+xml	md5-model-error
+obj-1	num-obj-1	media-model-unserved	photo	f		Photographer A	model-unserved		id-model-unserved				t		accessioned	f	model/x3d+xml	md5-model-unserved
+obj-2	num-obj-2	media-model-one	photo	f		Photographer A	model-one		id-model-one				t		accessioned	f	model/x3d+xml	md5-model-one
+obj-3	num-obj-3	media-model-unapproved	photo	f		Photographer A	model-unapproved		id-model-unapproved				f		accessioned	f	model/x3d+xml	md5-model-unapproved
+obj-3	num-obj-3	media-photo-1	photo	f		Photographer A	photo-1		id-photo-1				t		accessioned	f	image/jpeg	md5-photo-1

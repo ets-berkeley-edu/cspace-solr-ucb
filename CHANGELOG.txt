@@ -3,6 +3,20 @@ CHANGELOG for cspace-solr-ucb
 OK, it is not a *real* change log, but a list of changes resulting from git log
 sometimes with some human annotation after the fact.
 
+Since 7.1.0-rc3 (not released yet)
+- PAHMA: the public core gains one field, d3_texture_csid_ss: the texture
+  images that give public 3D models their color (CSW-1059). They stay
+  "not approved for the web" and out of blob_ss, so portals don't show them
+  as images. Serena's servable list includes them, and blobmedia_ss pairs
+  them with their Media records. No other field changes.
+- New: pahma/find3dTextures.py, run by solrETL-public.sh. It reads each
+  public model from SERENA_BASE_URL and keeps what it found in
+  ${SOLR_CACHE_DIR}/pahma.3d-textures.json, so each model is read once. The
+  first run reads them all, for 10 minutes at most. If it fails, the ETL
+  carries on. A new model's texture is listed the day after the model.
+- A texture is left out when the images of any object it belongs to are
+  withheld (burials, human remains, charmstones and the like).
+
 This is version 7.1.0-rc3
 Fri Dec 18 14:49:34 PST 2026
 

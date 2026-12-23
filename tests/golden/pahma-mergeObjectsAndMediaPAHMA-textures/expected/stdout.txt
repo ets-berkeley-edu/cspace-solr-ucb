@@ -1,0 +1,13 @@
+3D texture t33 left out: the images of an object it belongs to are withheld, or the object is not in the public core
+3D texture t34 left out: the images of an object it belongs to are withheld, or the object is not in the public core
+3D texture t37 left out: the images of an object it belongs to are withheld, or the object is not in the public core
+3D texture t40 left out: the images of an object it belongs to are withheld, or the object is not in the public core
+3D texture t43 left out: the images of an object it belongs to are withheld, or the object is not in the public core
+3D texture t45 left out: the images of an object it belongs to are withheld, or the object is not in the public core
+3D texture t36 left out: no image Media record related to an object
+3D texture t39 left out: no image Media record related to an object
+3D textures: 12
+3D textures withheld: 6
+3D textures without an image Media record: 2
+the other fields are the same without textures
+the internal core is the same with and without textures
