@@ -34,6 +34,7 @@ case "$1" in
   +%F) echo "${day}" ;;
   +%H:%M) echo "${time}" ;;
   +%Y%m%d%H%M%S) echo "${day//-/}${time/:/}00" ;;
+  '+%Y-%m-%d %H:%M') echo "${day} ${time}" ;;
   '+%Y-%m-%d %H:%M %Z') echo "${day} ${time} PST" ;;
   '+%a %Y-%m-%d %H:%M %Z') echo "Day ${day} ${time} PST" ;;
   *) echo "unexpected date format: $1"; exit 1 ;;
@@ -117,6 +118,24 @@ echo "2027-01-05 08:30" > state/now; t remind
 t unpause --by "A. Person"; unchanged
 t remind
 
+fresh blacklight-prod "auto-unpause: not early, then at its time without asking, leaving the crontab as it was"
+auto=(--auto-unpause "2026-12-24 08:09")
+ANSWER=right t pause "${why[@]}" "${auto[@]}"
+t status
+echo "2026-12-24 08:08" > state/now; t auto-unpause
+echo "2026-12-24 08:09" > state/now; t auto-unpause; unchanged
+t auto-unpause; unchanged
+sed "s|${PWD}|<dir>|g; s/^/  /" "${HOME}/.etl-pause/auto-unpause.log"
+sed "s/^/  /" "${HOME}/.etl-pause/history.log"
+
+fresh blacklight-qa "auto-unpause: unpausing sooner cancels it; status warns if it was missed or its line is gone"
+t pause "${why[@]}" "${auto[@]}" > /dev/null
+t unpause --by "A. Person" > /dev/null; unchanged
+t pause "${why[@]}" "${auto[@]}" > /dev/null
+echo "2026-12-24 08:10" > state/now; t status | grep -A 2 -E 'unpauses|WARNING'
+sed -i.bak '/sh auto-unpause$/d' state/crontab; t status | grep WARNING
+rm state/crontab.bak; t unpause --by "A. Person" > /dev/null; unchanged
+
 fresh blacklight-qa "a pause made by hand"
 sed -E '/^[^#].*one_job\.sh/ s/^/#ETL-PAUSED# /' crontab.prod > state/crontab
 t status
@@ -163,6 +182,10 @@ for args in "" "stop" "pause" "pause --by A" "pause --by --reason" "pause --by A
   # shellcheck disable=SC2086  # split into separate options on purpose
   t ${args} | grep -E '^(\$|etl-pause|\[exit)'
 done
+for when in "2026-12-23 16:00" "2026-12-24" "2026-12-24 2:00" "2026-12-24 24:00" "2027-02-29 02:00" "2027-04-31 02:00"; do
+  t pause --by A --reason B --auto-unpause "${when}" | grep -E '^(\$|etl-pause|\[exit)'
+done
+t unpause --by A --auto-unpause "2026-12-24 02:00" | grep -E '^(etl-pause|\[exit)'
 t pause --by A --reason "two
 lines" | grep -E '^(etl-pause|\[exit)'
 unchanged

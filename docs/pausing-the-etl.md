@@ -28,7 +28,11 @@ the meantime are kept.
 - **A redeploy doesn't unpause it.** `redeploy-etl.sh` doesn't touch the crontab, whichever version it deploys.
 - **Installing a crontab file does.** `crontab <file>`, for example with `utilities/crontab.app_cspace.PROD`, replaces
   the paused line. `status` then warns that the pause was undone another way.
-- **It never unpauses by itself.** After the `--until` date, `status` says the pause is overdue. With
+- **It unpauses by itself only if you ask:** `--auto-unpause "2026-12-24 02:00"`, in the server's (Pacific) time. It
+  adds a line to the crontab for that time, and unpausing removes it, so unpausing sooner cancels it. In production,
+  confirming the pause also approves the unpausing. If the server is down at that time it's missed, and `status` says
+  so. The result is in `~/.etl-pause/auto-unpause.log`.
+- **`--until` is only a note.** After the `--until` date, `status` says the pause is overdue. With
   `--remind you@berkeley.edu`, the server also mails you at 08:30 each morning from that date (or from the next
   morning, without `--until`).
 

@@ -50,6 +50,7 @@ Nightly ETL:  PAUSED
   since:      2026-12-23 16:00 PST
   reason:     50% test & 'quotes' \1 one_job.sh
   until:      2027-01-05
+  unpauses:   only by hand
   reminder:   none
 Paused lines:
                 01 21 * * * ${HOME}/one_job.sh
@@ -68,6 +69,7 @@ Nightly ETL:  PAUSED
   since:      2026-12-23 16:00 PST
   reason:     50% test & 'quotes' \1 one_job.sh
   until:      2027-01-05
+  unpauses:   only by hand
   reminder:   none
 Paused lines:
                 01 21 * * * ${HOME}/one_job.sh
@@ -302,6 +304,7 @@ Nightly ETL:  PAUSED
   reason:     50% test & 'quotes' \1 one_job.sh
   until:      2027-01-05
   OVERDUE:    it was expected to end by 2027-01-05. Unpause it if the reason is gone.
+  unpauses:   only by hand
   reminder:   person@example.edu
 Paused lines:
                 01 21 * * * ${HOME}/one_job.sh
@@ -331,6 +334,85 @@ UNPAUSED: nothing starts now. The ETL runs next at its usual time (server time i
 crontab: as it was
 $ etl-pause.sh remind
 [exit 0]
+
+######## auto-unpause: not early, then at its time without asking, leaving the crontab as it was
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh --auto-unpause 2026-12-24 08:09
+Pausing the nightly ETL on blacklight-prod, PRODUCTION.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSE-NOTE# auto-unpause: 2026-12-24 08:09
+  + 9 8 24 12 * ${HOME}/etl-pause.sh auto-unpause
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+
+This changes the nightly ETL on blacklight-prod, PRODUCTION.
+Type the server name (blacklight-prod) to go ahead: 
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-pause
+
+PAUSED: no nightly run will start on blacklight-prod until it unpauses by itself at 2026-12-24 08:09 (server time).
+Runs started by hand (such as ./oj.pahma.sh) still work.
+To undo: ~/etl-pause.sh unpause --by "A. Person"
+[exit 0]
+$ etl-pause.sh status
+Server:       blacklight-prod, PRODUCTION
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  PAUSED
+  by:         A. Person
+  since:      2026-12-23 16:00 PST
+  reason:     50% test & 'quotes' \1 one_job.sh
+  until:      no date given
+  unpauses:   2026-12-24 08:09
+  reminder:   none
+Paused lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh auto-unpause
+[exit 0]
+$ etl-pause.sh auto-unpause
+[exit 0]
+crontab: as it was
+$ etl-pause.sh auto-unpause
+[exit 0]
+crontab: as it was
+  == 2026-12-24 08:08 PST
+  Not due (2026-12-24 08:09); nothing changed.
+  == 2026-12-24 08:09 PST
+  Unpausing the nightly ETL on blacklight-prod, PRODUCTION.
+  Running now:  no
+  
+  Crontab change:
+    - #ETL-PAUSE-NOTE# by: A. Person
+    - #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+    - #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+    - #ETL-PAUSE-NOTE# auto-unpause: 2026-12-24 08:09
+    - 9 8 24 12 * ${HOME}/etl-pause.sh auto-unpause
+    - #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+    + 01 21 * * * ${HOME}/one_job.sh
+  Backup: <dir>/home/.etl-pause/crontab.20261224080900.before-unpause
+  
+  UNPAUSED: nothing starts now. The ETL runs next at its usual time (server time is 08:09):
+    01 21 * * * ${HOME}/one_job.sh
+  == 2026-12-24 08:09 PST
+  Not due (no time recorded); nothing changed.
+  2026-12-23 16:00 PST	pause	by A. Person; reason: 50% test & 'quotes' \1 one_job.sh; until: no date; auto-unpause: 2026-12-24 08:09
+  2026-12-24 08:09 PST	unpause	by cron, as scheduled by A. Person
+
+######## auto-unpause: unpausing sooner cancels it; status warns if it was missed or its line is gone
+crontab: as it was
+  unpauses:   2026-12-24 08:09
+  WARNING:    it should have unpaused at 2026-12-24 08:09 and didn't. See <dir>/home/.etl-pause/auto-unpause.log,
+              then unpause it by hand.
+  reminder:   none
+  WARNING:    the crontab line that would unpause it is missing. Unpause it by hand.
+crontab: as it was
 
 ######## a pause made by hand
 $ etl-pause.sh status
@@ -399,6 +481,7 @@ Nightly ETL:  PARTLY PAUSED. These crontab lines will still run:
   since:      2026-12-23 16:00 PST
   reason:     50% test & 'quotes' \1 one_job.sh
   until:      no date given
+  unpauses:   only by hand
   reminder:   none
 Paused lines:
                 01 21 * * * ${HOME}/one_job.sh
@@ -551,6 +634,26 @@ etl-pause.sh: unpause takes only --by and --dry-run
 [exit 2]
 $ etl-pause.sh status --dry-run
 etl-pause.sh: status takes no options
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --auto-unpause 2026-12-23 16:00
+etl-pause.sh: --auto-unpause must be later than now
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --auto-unpause 2026-12-24
+etl-pause.sh: --auto-unpause must be a date and 24-hour time like "2027-01-05 02:00"
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --auto-unpause 2026-12-24 2:00
+etl-pause.sh: --auto-unpause must be a date and 24-hour time like "2027-01-05 02:00"
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --auto-unpause 2026-12-24 24:00
+etl-pause.sh: --auto-unpause must be a date and 24-hour time like "2027-01-05 02:00"
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --auto-unpause 2027-02-29 02:00
+etl-pause.sh: --auto-unpause: there is no 2027-02-29
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --auto-unpause 2027-04-31 02:00
+etl-pause.sh: --auto-unpause: there is no 2027-04-31
+[exit 2]
+etl-pause.sh: unpause takes only --by and --dry-run
 [exit 2]
 etl-pause.sh: --reason must be one line of plain text
 [exit 2]

@@ -12,6 +12,8 @@ PAUSED='#ETL-PAUSED# '        # put in front of each crontab line that starts th
 NOTE='#ETL-PAUSE-NOTE# '      # who, when, why
 # shellcheck disable=SC2016  # cron expands ${HOME}, not this script
 REMINDER='30 8 * * * ${HOME}/etl-pause.sh remind'  # added to the crontab by --remind
+# --auto-unpause adds "MM HH DD MM * ${HOME}/etl-pause.sh auto-unpause"; this matches that line, in grep and awk
+AUTO_LINE='^[0-9]+ [0-9]+ [0-9]+ [0-9]+ [*] [$][{]HOME[}]/etl-pause[.]sh auto-unpause$'
 DIR="${HOME}/.etl-pause"      # crontab backups and history.log; redeploy-etl.sh doesn't touch it
 ETL_LINE='(one_job|oj\.[a-z]+)\.sh'
 
@@ -19,7 +21,8 @@ usage() {
   cat <<'USAGE'
 Usage:
   etl-pause.sh status
-  etl-pause.sh pause --by "NAME" --reason "WHY" [--until YYYY-MM-DD] [--remind EMAIL] [--wait] [--dry-run]
+  etl-pause.sh pause --by "NAME" --reason "WHY" [--until YYYY-MM-DD] [--remind EMAIL]
+                     [--auto-unpause "YYYY-MM-DD HH:MM"] [--wait] [--dry-run]
   etl-pause.sh unpause --by "NAME" [--dry-run]
 
 Run it as app_cspace (sudo -iu app_cspace). Production asks you to type the server's name first.
@@ -28,7 +31,9 @@ Run it as app_cspace (sudo -iu app_cspace). Production asks you to type the serv
   unpause   the next nightly run starts at its usual time. Nothing starts now.
   status    says whether the ETL is paused, by whom, since when and why. Changes nothing.
 
-  --until   when you expect to unpause. It never unpauses by itself: status says when it's overdue.
+  --until   when you expect to unpause. This doesn't unpause it: status says when it's overdue.
+  --auto-unpause  unpause by itself at this server time (Pacific). Unpausing sooner cancels it. In production,
+            confirming the pause also approves this.
   --remind  mail this address at 08:30 each morning while paused; with --until, from that date on.
   --wait    after pausing, wait for a run in progress to finish. Ctrl-C stops the waiting, not the pause.
   --dry-run show the crontab change without making it.
@@ -79,7 +84,7 @@ show_running() {
 }
 
 show_status() {
-  local tab="$1" until_date by
+  local tab="$1" until_date by auto
   echo "Server:       ${HOST}, ${ENVIRONMENT}"
   echo "Server time:  $(date '+%a %Y-%m-%d %H:%M %Z')"
   if paused_lines "${tab}" > /dev/null; then
@@ -98,6 +103,14 @@ show_status() {
       echo "  until:      ${until_date:-no date given}"
       if [[ -n "${until_date}" && ! "$(date +%F)" < "${until_date}" ]]; then
         echo "  OVERDUE:    it was expected to end by ${until_date}. Unpause it if the reason is gone."
+      fi
+      auto="$(note "${tab}" auto-unpause)"
+      echo "  unpauses:   ${auto:-only by hand}"
+      if [[ -n "${auto}" ]] && ! grep -qE "${AUTO_LINE}" "${tab}"; then
+        echo "  WARNING:    the crontab line that would unpause it is missing. Unpause it by hand."
+      elif [[ -n "${auto}" && "$(date '+%Y-%m-%d %H:%M')" > "${auto}" ]]; then
+        echo "  WARNING:    it should have unpaused at ${auto} and didn't. See ${DIR}/auto-unpause.log,"
+        echo "              then unpause it by hand."
       fi
       echo "  reminder:   $(note "${tab}" remind | grep . || echo none)"
     else
@@ -129,6 +142,7 @@ show_status() {
 confirm() {
   local answer
   [[ "${ENVIRONMENT}" == QA ]] && return
+  [[ "${COMMAND}" == auto-unpause ]] && return  # approved when the pause was confirmed
   echo
   echo "This changes the nightly ETL on ${HOST}, ${ENVIRONMENT}."
   printf 'Type the server name (%s) to go ahead: ' "${HOST}"
@@ -193,14 +207,20 @@ do_pause() {
       echo "since: $(date '+%Y-%m-%d %H:%M %Z')"
       echo "reason: ${REASON}"
       [[ -n "${UNTIL}" ]] && echo "until: ${UNTIL}"
+      [[ -n "${AUTO}" ]] && echo "auto-unpause: ${AUTO}"
       [[ -n "${REMIND}" ]] && echo "remind: ${REMIND}"
     } | sed "s/^/${NOTE}/" > "${TMP}/notes"
     if [[ -n "${REMIND}" ]]; then
       echo "${REMINDER}" >> "${TMP}/notes"
     fi
-    awk -v etl="${ETL_LINE//\\/\\\\}" -v paused="${PAUSED}" -v note="${NOTE}" -v reminder="${REMINDER}" \
+    if [[ -n "${AUTO}" ]]; then
+      # "2026-12-24 02:00" becomes "0 2 24 12 *"; 10# because 08 and 09 aren't octal
+      echo "$((10#${AUTO:14:2})) $((10#${AUTO:11:2})) $((10#${AUTO:8:2})) $((10#${AUTO:5:2})) * \${HOME}/etl-pause.sh auto-unpause" \
+        >> "${TMP}/notes"
+    fi
+    awk -v etl="${ETL_LINE//\\/\\\\}" -v paused="${PAUSED}" -v note="${NOTE}" -v reminder="${REMINDER}" -v auto="${AUTO_LINE}" \
       -v notes="${TMP}/notes" '
-      index($0, note) == 1 || $0 == reminder { next }
+      index($0, note) == 1 || $0 == reminder || $0 ~ auto { next }
       $0 ~ etl && ($0 !~ /^[ \t]*#/ || index($0, paused) == 1) {
         if (!done) { while ((getline line < notes) > 0) print line; done = 1 }
         if (index($0, paused) != 1) $0 = paused $0
@@ -209,9 +229,13 @@ do_pause() {
     active_lines "${new}" > /dev/null && die "couldn't prepare the new crontab; nothing changed"
     echo "Pausing the nightly ETL on ${HOST}, ${ENVIRONMENT}."
     show_running
-    change_crontab "${old}" "${new}" pause "by ${BY}; reason: ${REASON}; until: ${UNTIL:-no date}"
+    change_crontab "${old}" "${new}" pause "by ${BY}; reason: ${REASON}; until: ${UNTIL:-no date}${AUTO:+; auto-unpause: ${AUTO}}"
     echo
-    echo "PAUSED: no nightly run will start on ${HOST} until you unpause it."
+    if [[ -n "${AUTO}" ]]; then
+      echo "PAUSED: no nightly run will start on ${HOST} until it unpauses by itself at ${AUTO} (server time)."
+    else
+      echo "PAUSED: no nightly run will start on ${HOST} until you unpause it."
+    fi
     if running > /dev/null; then
       echo "The run in progress carries on to its end; only later runs are paused."
     fi
@@ -240,7 +264,7 @@ do_unpause() {
     fi
     return
   fi
-  grep -v "^${NOTE}" "${old}" | grep -vxF "${REMINDER}" | sed "s/^${PAUSED}//" > "${new}"
+  grep -v "^${NOTE}" "${old}" | grep -vxF "${REMINDER}" | grep -vE "${AUTO_LINE}" | sed "s/^${PAUSED}//" > "${new}"
   # a crontab file installed during the pause could have added the line again: never schedule the ETL twice
   twice="$(active_lines "${new}" | sed 's/[[:space:]]\{1,\}/ /g' | sort | uniq -d)"
   [[ -z "${twice}" ]] || die "unpausing would schedule this twice; remove one copy first (crontab -e): ${twice}"
@@ -250,6 +274,21 @@ do_unpause() {
   echo
   echo "UNPAUSED: nothing starts now. The ETL runs next at its usual time (server time is $(date +%H:%M)):"
   active_lines "${new}" | sed 's/^/  /'
+}
+
+# Run by cron at the --auto-unpause time. Cron lines have no year, so it checks the full date in the notes.
+do_auto_unpause() {
+  local tab="${TMP}/auto" auto
+  mkdir -p "${DIR}" && exec >> "${DIR}/auto-unpause.log" 2>&1
+  echo "== $(date '+%Y-%m-%d %H:%M %Z')"
+  read_crontab "${tab}"
+  auto="$(note "${tab}" auto-unpause)"
+  if [[ -z "${auto}" || "$(date '+%Y-%m-%d %H:%M')" < "${auto}" ]]; then
+    echo "Not due (${auto:-no time recorded}); nothing changed."
+    return
+  fi
+  BY="cron, as scheduled by $(note "${tab}" by)"
+  do_unpause
 }
 
 # Run by cron each morning during a pause that has --remind
@@ -275,16 +314,16 @@ do_remind() {
 COMMAND="${1:-}"
 [[ $# -gt 0 ]] && shift
 case "${COMMAND}" in
-  pause|unpause|status|remind) ;;
+  pause|unpause|status|remind|auto-unpause) ;;
   -h|--help|help) usage; exit 0 ;;
   '') bad_usage "say pause, unpause or status" ;;
   *) bad_usage "unknown command: ${COMMAND}" ;;
 esac
 
-BY="" REASON="" UNTIL="" REMIND="" WAIT=0 DRY_RUN=0
+BY="" REASON="" UNTIL="" REMIND="" AUTO="" WAIT=0 DRY_RUN=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --by|--reason|--until|--remind)
+    --by|--reason|--until|--remind|--auto-unpause)
       [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || bad_usage "$1 needs a value"
       [[ "$2" != *[[:cntrl:]]* ]] || bad_usage "$1 must be one line of plain text"
       case "$1" in
@@ -292,6 +331,7 @@ while [[ $# -gt 0 ]]; do
         --reason) REASON="$2" ;;
         --until) UNTIL="$2" ;;
         --remind) REMIND="$2" ;;
+        --auto-unpause) AUTO="$2" ;;
       esac
       shift 2 ;;
     --wait) WAIT=1; shift ;;
@@ -309,15 +349,28 @@ case "${COMMAND}" in
         bad_usage "--until must be a date like 2027-01-05"
       [[ "$(date +%F)" < "${UNTIL}" ]] || bad_usage "--until must be after today"
     fi
+    if [[ -n "${AUTO}" ]]; then
+      [[ "${AUTO}" =~ ^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])\ ([01][0-9]|2[0-3]):[0-5][0-9]$ ]] ||
+        bad_usage "--auto-unpause must be a date and 24-hour time like \"2027-01-05 02:00\""
+      # cron would never run a date that doesn't exist
+      case "${AUTO:5:5}" in
+        02-3?|04-31|06-31|09-31|11-31) bad_usage "--auto-unpause: there is no ${AUTO:0:10}" ;;
+        02-29) (( ${AUTO:0:4} % 4 == 0 )) || bad_usage "--auto-unpause: there is no ${AUTO:0:10}" ;;
+      esac
+      [[ "$(date '+%Y-%m-%d %H:%M')" < "${AUTO}" ]] || bad_usage "--auto-unpause must be later than now"
+    fi
     [[ -z "${REMIND}" || "${REMIND}" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$ ]] || bad_usage "--remind needs one email address"
-    [[ -z "${REMIND}" || -x "${HOME}/etl-pause.sh" ]] || die "--remind needs this tool installed as ${HOME}/etl-pause.sh"
+    if [[ -n "${REMIND}${AUTO}" ]]; then
+      { [[ -x "${HOME}/etl-pause.sh" ]] && grep -q 'do_auto_unpause' "${HOME}/etl-pause.sh"; } ||
+        die "--remind and --auto-unpause need this version of the tool installed as ${HOME}/etl-pause.sh"
+    fi
     ;;
   unpause)
     [[ -n "${BY}" ]] || bad_usage "unpause needs --by"
-    [[ -z "${REASON}${UNTIL}${REMIND}" && ${WAIT} -eq 0 ]] || bad_usage "unpause takes only --by and --dry-run"
+    [[ -z "${REASON}${UNTIL}${REMIND}${AUTO}" && ${WAIT} -eq 0 ]] || bad_usage "unpause takes only --by and --dry-run"
     ;;
   *)
-    [[ -z "${BY}${REASON}${UNTIL}${REMIND}" && ${WAIT} -eq 0 && ${DRY_RUN} -eq 0 ]] ||
+    [[ -z "${BY}${REASON}${UNTIL}${REMIND}${AUTO}" && ${WAIT} -eq 0 && ${DRY_RUN} -eq 0 ]] ||
       bad_usage "${COMMAND} takes no options"
     ;;
 esac
@@ -339,6 +392,7 @@ SOLR_LOG_DIR="${SOLR_LOG_DIR:-/cspace/solr_logs}"
     pause) do_pause ;;
     unpause) do_unpause ;;
     remind) do_remind ;;
+    auto-unpause) do_auto_unpause ;;
   esac
   exit
 }
