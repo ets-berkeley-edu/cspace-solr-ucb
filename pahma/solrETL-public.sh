@@ -113,10 +113,17 @@ wait
 mv d6a.csv temp.${CORE}.csv
 mv d6b.csv temp.internal.csv
 ##############################################################################
+# find the texture images of the public 3D models, so the public core can list them for Serena (CSW-1059).
+# what each model names is kept in the cache directory, so each model is read only once.
+# if this fails, the ETL carries on: the public core just lists no textures.
+##############################################################################
+: > 3dtextures.tsv
+time python3 find3dTextures.py 4solr.${TENANT}.allmedia.csv 3dtextures.tsv ${SOLR_CACHE_DIR}/${TENANT}.3d-textures.json
+##############################################################################
 # add the blob and card csids and other flags to the rest of the metadata
 # nb: has dependencies on the media file order; less so on the metadata.
 ##############################################################################
-time python3 mergeObjectsAndMediaPAHMA.py 4solr.${TENANT}.allmedia.csv temp.${CORE}.csv public d6a.csv &
+time python3 mergeObjectsAndMediaPAHMA.py 4solr.${TENANT}.allmedia.csv temp.${CORE}.csv public d6a.csv 3dtextures.tsv &
 time python3 mergeObjectsAndMediaPAHMA.py 4solr.${TENANT}.allmedia.csv temp.internal.csv internal d6b.csv &
 wait
 mv d6a.csv temp.${CORE}.csv
@@ -165,7 +172,7 @@ time python3 computeTimeIntegers.py d9.csv 4solr.${TENANT}.internal.csv
 # tidy up the many intermediate files
 ##############################################################################
 rm d?.csv d6?.csv part*.csv temp.*.csv basic*.csv header4Solr.csv
-rm internal.csv restricted.csv
+rm internal.csv restricted.csv 3dtextures.tsv
 ##############################################################################
 # save (hide) the internal extract so that the internal pipeline can find it
 ##############################################################################

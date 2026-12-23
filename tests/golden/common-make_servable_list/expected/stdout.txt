@@ -1,14 +1,14 @@
-from-file.tsv: 7 rows from 7 documents of docs.jsonl
-  3D public: 1
+from-file.tsv: 9 rows from 8 documents of docs.jsonl
+  3D public: 2
   audio public: 1
   card public: 2
-  image public: 2
+  image public: 3
   video public: 1
-from-solr.tsv: 7 rows from 7 documents of Solr core pahma-public
-  3D public: 1
+from-solr.tsv: 9 rows from 8 documents of Solr core pahma-public
+  3D public: 2
   audio public: 1
   card public: 2
-  image public: 2
+  image public: 3
   video public: 1
 from Solr: the same list
 bad documents: exit 1

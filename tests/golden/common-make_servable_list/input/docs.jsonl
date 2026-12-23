@@ -5,3 +5,4 @@
 {"id": "5", "blob_ss": ["c-01"], "blobmedia_ss": ["c-01:m-c01"]}
 {"id": "6"}
 {"id": "7", "blob_ss": ["d-04"], "blobmedia_ss": ["d-04:m-d04"]}
+{"id": "8", "d3_csid_ss": ["d-08"], "d3_texture_csid_ss": ["t-08"], "blobmedia_ss": ["d-08:m-d08", "t-08:m-t08"]}

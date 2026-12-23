@@ -42,6 +42,7 @@ MUSEUMS = {
             'primaryimage_s': 'image',
             'card_ss': 'card',
             'd3_csid_ss': '3D',
+            'd3_texture_csid_ss': 'image',  # the images that give the 3D models their color (CSW-1059)
             'audio_csid_ss': 'audio',
             'video_csid_ss': 'video',
         },
