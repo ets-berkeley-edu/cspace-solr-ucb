@@ -1,0 +1,557 @@
+
+######## QA: status, dry run, pause twice, unpause twice
+$ etl-pause.sh status
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  SCHEDULED, by these crontab lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh --dry-run
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+
+Dry run: nothing changed.
+[exit 0]
+crontab: as it was
+etl-pause.sh
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh --until 2027-01-05
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSE-NOTE# until: 2027-01-05
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-pause
+
+PAUSED: no nightly run will start on blacklight-qa until you unpause it.
+Runs started by hand (such as ./oj.pahma.sh) still work.
+To undo: ~/etl-pause.sh unpause --by "A. Person"
+[exit 0]
+$ etl-pause.sh status
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  PAUSED
+  by:         A. Person
+  since:      2026-12-23 16:00 PST
+  reason:     50% test & 'quotes' \1 one_job.sh
+  until:      2027-01-05
+  reminder:   none
+Paused lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh pause --by B. Person --reason again
+Already paused; nothing changed. To change its details, unpause and pause again.
+
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  PAUSED
+  by:         A. Person
+  since:      2026-12-23 16:00 PST
+  reason:     50% test & 'quotes' \1 one_job.sh
+  until:      2027-01-05
+  reminder:   none
+Paused lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh unpause --by B. Person --dry-run
+Unpausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - #ETL-PAUSE-NOTE# by: A. Person
+  - #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  - #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  - #ETL-PAUSE-NOTE# until: 2027-01-05
+  - #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+  + 01 21 * * * ${HOME}/one_job.sh
+
+Dry run: nothing changed.
+[exit 0]
+$ etl-pause.sh unpause --by B. Person
+Unpausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - #ETL-PAUSE-NOTE# by: A. Person
+  - #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  - #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  - #ETL-PAUSE-NOTE# until: 2027-01-05
+  - #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+  + 01 21 * * * ${HOME}/one_job.sh
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-unpause
+
+UNPAUSED: nothing starts now. The ETL runs next at its usual time (server time is 16:00):
+  01 21 * * * ${HOME}/one_job.sh
+[exit 0]
+crontab: as it was
+$ etl-pause.sh unpause --by B. Person
+Not paused by this tool; nothing changed.
+
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  SCHEDULED, by these crontab lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+crontab: as it was
+  2026-12-23 16:00 PST	pause	by A. Person; reason: 50% test & 'quotes' \1 one_job.sh; until: 2027-01-05
+  2026-12-23 16:00 PST	unpause	by B. Person
+crontab.20261223160000.before-pause
+crontab.20261223160000.before-unpause
+
+######## production asks for the server's name
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-prod, PRODUCTION.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+
+This changes the nightly ETL on blacklight-prod, PRODUCTION.
+Type the server name (blacklight-prod) to go ahead: 
+etl-pause.sh: not confirmed; nothing changed
+[exit 1]
+crontab: as it was
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-prod, PRODUCTION.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+
+This changes the nightly ETL on blacklight-prod, PRODUCTION.
+Type the server name (blacklight-prod) to go ahead: 
+etl-pause.sh: not confirmed; nothing changed
+[exit 1]
+crontab: as it was
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-prod, PRODUCTION.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+
+This changes the nightly ETL on blacklight-prod, PRODUCTION.
+Type the server name (blacklight-prod) to go ahead: 
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-pause
+
+PAUSED: no nightly run will start on blacklight-prod until you unpause it.
+Runs started by hand (such as ./oj.pahma.sh) still work.
+To undo: ~/etl-pause.sh unpause --by "A. Person"
+[exit 0]
+$ etl-pause.sh unpause --by A. Person
+Unpausing the nightly ETL on blacklight-prod, PRODUCTION.
+Running now:  no
+
+Crontab change:
+  - #ETL-PAUSE-NOTE# by: A. Person
+  - #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  - #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  - #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+  + 01 21 * * * ${HOME}/one_job.sh
+
+This changes the nightly ETL on blacklight-prod, PRODUCTION.
+Type the server name (blacklight-prod) to go ahead: 
+etl-pause.sh: not confirmed; nothing changed
+[exit 1]
+$ etl-pause.sh unpause --by A. Person
+Unpausing the nightly ETL on blacklight-prod, PRODUCTION.
+Running now:  no
+
+Crontab change:
+  - #ETL-PAUSE-NOTE# by: A. Person
+  - #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  - #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  - #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+  + 01 21 * * * ${HOME}/one_job.sh
+
+This changes the nightly ETL on blacklight-prod, PRODUCTION.
+Type the server name (blacklight-prod) to go ahead: 
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-unpause
+
+UNPAUSED: nothing starts now. The ETL runs next at its usual time (server time is 16:00):
+  01 21 * * * ${HOME}/one_job.sh
+[exit 0]
+crontab: as it was
+
+######## an unknown server is treated as production
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on somewhere-else, UNKNOWN (treated as production).
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+
+This changes the nightly ETL on somewhere-else, UNKNOWN (treated as production).
+Type the server name (somewhere-else) to go ahead: 
+etl-pause.sh: not confirmed; nothing changed
+[exit 1]
+crontab: as it was
+
+######## a run in progress is reported and left alone; an editor or a log viewer isn't a run
+$ etl-pause.sh status
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  SCHEDULED, by these crontab lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh --wait
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  YES, an ETL run is in progress. Don't kill it: a museum's search could be left empty.
+                200    01:10:02 /bin/sh -c ${HOME}/one_job.sh
+                201    01:10:02 bash /home/app_cspace/one_job.sh
+                202       10:02 bash ./oj.pahma.sh
+                203       10:02 /bin/bash -x /home/app_cspace/solrdatasources/pahma/solrETL-public.sh pahma
+                204       00:02 python3 /home/app_cspace/solrdatasources/common/serena_refresh.py pahma x
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-pause
+
+PAUSED: no nightly run will start on blacklight-qa until you unpause it.
+The run in progress carries on to its end; only later runs are paused.
+Runs started by hand (such as ./oj.pahma.sh) still work.
+To undo: ~/etl-pause.sh unpause --by "A. Person"
+16:00 waiting for the run in progress to finish (Ctrl-C stops waiting; the pause stays)
+(slept 60; the run ended)
+No ETL run is in progress.
+[exit 0]
+
+######## a reminder: not before --until, from then on until unpaused
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh --until 2027-01-05 --remind person@example.edu
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSE-NOTE# until: 2027-01-05
+  + #ETL-PAUSE-NOTE# remind: person@example.edu
+  + 30 8 * * * ${HOME}/etl-pause.sh remind
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-pause
+
+PAUSED: no nightly run will start on blacklight-qa until you unpause it.
+Runs started by hand (such as ./oj.pahma.sh) still work.
+To undo: ~/etl-pause.sh unpause --by "A. Person"
+[exit 0]
+$ etl-pause.sh remind
+[exit 0]
+$ etl-pause.sh remind
+MAIL -r cspace-support@lists.berkeley.edu -s [blacklight-qa] The nightly Solr ETL is still paused -- person@example.edu
+The nightly Solr ETL on blacklight-qa is still paused, so its search data isn't being updated.
+To unpause it, as app_cspace on blacklight-qa: ~/etl-pause.sh unpause --by "YOUR NAME"
+
+Server:       blacklight-qa, QA
+Server time:  Day 2027-01-05 08:30 PST
+Nightly ETL:  PAUSED
+  by:         A. Person
+  since:      2026-12-23 16:00 PST
+  reason:     50% test & 'quotes' \1 one_job.sh
+  until:      2027-01-05
+  OVERDUE:    it was expected to end by 2027-01-05. Unpause it if the reason is gone.
+  reminder:   person@example.edu
+Paused lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh unpause --by A. Person
+Unpausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - #ETL-PAUSE-NOTE# by: A. Person
+  - #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  - #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  - #ETL-PAUSE-NOTE# until: 2027-01-05
+  - #ETL-PAUSE-NOTE# remind: person@example.edu
+  - 30 8 * * * ${HOME}/etl-pause.sh remind
+  - #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+  + 01 21 * * * ${HOME}/one_job.sh
+Backup: <dir>/home/.etl-pause/crontab.20270105083000.before-unpause
+
+UNPAUSED: nothing starts now. The ETL runs next at its usual time (server time is 08:30):
+  01 21 * * * ${HOME}/one_job.sh
+[exit 0]
+crontab: as it was
+$ etl-pause.sh remind
+[exit 0]
+
+######## a pause made by hand
+$ etl-pause.sh status
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  PAUSED
+  by hand, without this tool, so there's no record of who or why
+Paused lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh unpause --by A. Person
+Unpausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+  + 01 21 * * * ${HOME}/one_job.sh
+Backup: <dir>/home/.etl-pause/crontab.20261223160000.before-unpause
+
+UNPAUSED: nothing starts now. The ETL runs next at its usual time (server time is 16:00):
+  01 21 * * * ${HOME}/one_job.sh
+[exit 0]
+crontab: as it was
+
+######## the crontab file is installed again during a pause
+$ etl-pause.sh status
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  SCHEDULED, by these crontab lines:
+                01 21 * * * ${HOME}/one_job.sh
+  WARNING:    the last thing this tool did was pause it, so someone has unpaused it another way
+              (perhaps by installing a crontab file). The pause: 2026-12-23 16:00 PST pause by A. Person; reason: 50% test & 'quotes' \1 one_job.sh; until: no date
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh unpause --by A. Person
+Not paused by this tool; nothing changed.
+
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  SCHEDULED, by these crontab lines:
+                01 21 * * * ${HOME}/one_job.sh
+  WARNING:    the last thing this tool did was pause it, so someone has unpaused it another way
+              (perhaps by installing a crontab file). The pause: 2026-12-23 16:00 PST pause by A. Person; reason: 50% test & 'quotes' \1 one_job.sh; until: no date
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+crontab: as it was
+0
+
+######## the ETL line is added a second time during a pause
+$ etl-pause.sh status
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  PARTLY PAUSED. These crontab lines will still run:
+                01 21 * * * ${HOME}/one_job.sh
+  by:         A. Person
+  since:      2026-12-23 16:00 PST
+  reason:     50% test & 'quotes' \1 one_job.sh
+  until:      no date given
+  reminder:   none
+Paused lines:
+                01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh unpause --by A. Person
+etl-pause.sh: unpausing would schedule this twice; remove one copy first (crontab -e): 01 21 * * * ${HOME}/one_job.sh
+[exit 1]
+
+######## other people's edits during a pause are kept
+60a61
+> 5 5 * * * new-job
+
+######## failures: nothing changes, or the old crontab comes back
+$ etl-pause.sh status
+etl-pause.sh: can't read the crontab: no crontab for app_cspace
+[exit 1]
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+etl-pause.sh: can't read the crontab: no crontab for app_cspace
+[exit 1]
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+bad minute
+etl-pause.sh: the new crontab didn't install correctly; putting the old one back
+bad minute
+etl-pause.sh: the old crontab is back; nothing changed
+[exit 1]
+crontab: as it was
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+etl-pause.sh: the new crontab didn't install correctly; putting the old one back
+etl-pause.sh: the old crontab is back; nothing changed
+[exit 1]
+crontab: as it was
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+etl-pause.sh: someone else changed the crontab just now; nothing changed. Run it again.
+[exit 1]
+60a61
+> # someone else's edit
+
+######## failure: the old crontab can't be put back
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+etl-pause.sh: the new crontab didn't install correctly; putting the old one back
+etl-pause.sh: COULDN'T RESTORE the crontab. Restore it by hand: crontab <dir>/home/.etl-pause/crontab.20261223160000.before-pause
+[exit 1]
+
+######## failure: no room for the backup
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+Pausing the nightly ETL on blacklight-qa, QA.
+Running now:  no
+
+Crontab change:
+  - 01 21 * * * ${HOME}/one_job.sh
+  + #ETL-PAUSE-NOTE# by: A. Person
+  + #ETL-PAUSE-NOTE# since: 2026-12-23 16:00 PST
+  + #ETL-PAUSE-NOTE# reason: 50% test & 'quotes' \1 one_job.sh
+  + #ETL-PAUSED# 01 21 * * * ${HOME}/one_job.sh
+etl-pause.sh: can't create <dir>/home/.etl-pause; nothing changed
+[exit 1]
+crontab: as it was
+
+######## no ETL line, and an empty crontab
+$ etl-pause.sh status
+Server:       blacklight-qa, QA
+Server time:  Day 2026-12-23 16:00 PST
+Nightly ETL:  NOT SCHEDULED. The crontab has no active ETL line, and none paused by this tool.
+  commented out: # 01 21 * * * ${HOME}/one_job.sh
+Running now:  no
+Last runs:
+                starting solr refresh Tue Dec 22 21:01:01 PST 2026
+                done with solr refresh Tue Dec 22 23:04:09 PST 2026
+[exit 0]
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+etl-pause.sh: the crontab has no ETL line to pause; see: etl-pause.sh status
+[exit 1]
+$ etl-pause.sh pause --by A. Person --reason 50% test & 'quotes' \1 one_job.sh
+etl-pause.sh: the crontab is empty
+[exit 1]
+
+######## wrong user and wrong options
+$ etl-pause.sh status
+etl-pause.sh: run this as app_cspace (sudo -iu app_cspace), not ssm-user
+[exit 1]
+$ etl-pause.sh 
+etl-pause.sh: say pause, unpause or status
+[exit 2]
+$ etl-pause.sh stop
+etl-pause.sh: unknown command: stop
+[exit 2]
+$ etl-pause.sh pause
+etl-pause.sh: pause needs --by and --reason
+[exit 2]
+$ etl-pause.sh pause --by A
+etl-pause.sh: pause needs --by and --reason
+[exit 2]
+$ etl-pause.sh pause --by --reason
+etl-pause.sh: --by needs a value
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --until tomorrow
+etl-pause.sh: --until must be a date like 2027-01-05
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --until 2026-12-23
+etl-pause.sh: --until must be after today
+[exit 2]
+$ etl-pause.sh pause --by A --reason B --remind x;y
+etl-pause.sh: --remind needs one email address
+[exit 2]
+$ etl-pause.sh unpause
+etl-pause.sh: unpause needs --by
+[exit 2]
+$ etl-pause.sh unpause --by A --reason B
+etl-pause.sh: unpause takes only --by and --dry-run
+[exit 2]
+$ etl-pause.sh status --dry-run
+etl-pause.sh: status takes no options
+[exit 2]
+etl-pause.sh: --reason must be one line of plain text
+[exit 2]
+crontab: as it was

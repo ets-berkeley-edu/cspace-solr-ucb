@@ -44,6 +44,7 @@ GitHub directory):
 checkstatus.sh - a script to display the contents of the UCB solr4 portals
                  and the status of the last refresh jobs.
 one_job.sh - script to run all solr refresh and other extract processes.
+etl-pause.sh - pauses and unpauses the nightly run (see docs/pausing-the-etl.md).
 optimize.log - output of optimize.sh (overwritten each time).
 optimize.sh - runs the "optimize" process on each solr core. Not strictly
               necessary, but solr performs better.
