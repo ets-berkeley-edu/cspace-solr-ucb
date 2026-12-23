@@ -22,3 +22,9 @@ obj-40	num-obj-40	media-m40	photo	f		Photographer A	m40		id-m40				t		culturally
 obj-40	num-obj-40	media-t40	photo	f		Photographer A	t40		id-t40				f		culturally affiliated	f	image/jpeg	md5-t40
 obj-41	num-obj-41	media-m41	photo	f		Photographer A	m41		id-m41				t		accessioned	f	model/x3d+xml	md5-m41
 obj-41	num-obj-41	media-t31	photo	f		Photographer A	t31		id-t31				f		accessioned	f	image/jpeg	md5-t31
+obj-43	num-obj-43	media-m43	photo	f		Photographer A	m43		id-m43				t		accessioned	f	model/x3d+xml	md5-m43
+obj-44	num-obj-44	media-m43	photo	f		Photographer A	m43		id-m43				t		culturally affiliated	f	model/x3d+xml	md5-m43
+obj-43	num-obj-43	media-t43	photo	f		Photographer A	t43		id-t43				f		accessioned	f	image/jpeg	md5-t43
+obj-45	num-obj-45	media-m45	photo	f		Photographer A	m45		id-m45				t		accessioned	f	model/x3d+xml	md5-m45
+obj-46	num-obj-46	media-m45-2	photo	f		Photographer A	m45		id-m45				f		accessioned	f	model/x3d+xml	md5-m45
+obj-45	num-obj-45	media-t45	photo	f		Photographer A	t45		id-t45				f		accessioned	f	image/jpeg	md5-t45

@@ -41,7 +41,7 @@ if runtype == 'public' and len(sys.argv) > 5:
             textures_of_model[model].append(texture)
 all_textures = {texture for textures in textures_of_model.values() for texture in textures}
 media_of_texture = {}  # texture -> its Media CSID: the first Media record seen for it, as in media_of_blob
-objects_of_texture = defaultdict(set)  # texture -> the objects its own Media records are related to
+objects_of_texture = defaultdict(set)  # texture -> the objects it, or a model that names it, is related to
 withheld_textures = set()
 
 # nb: these indexes are all offest by 2 -- the list they are used in is sliced
@@ -177,6 +177,12 @@ with open(sys.argv[1], 'r') as MEDIA:
             if mimetype.startswith('image/'):
                 media_of_texture.setdefault(blobcsid, mediacsid)
 
+        # every object a model is related to counts, even one the model isn't public for
+        for texture in textures_of_model.get(blobcsid, []):
+            objects_of_texture[texture].add(objectcsid)
+            if check(objectstatus, 'culturally'):
+                withheld_textures.add(texture)
+
         # if this run is to generate the public datastore, use the restricted image if this blob is restricted.
         if runtype == 'public' and ispublic != 'public':
             blobcsid = restricted_csid
@@ -221,16 +227,13 @@ with open(sys.argv[1], 'r') as MEDIA:
         if not check(blobs[objectcsid]['restrictions'], ispublic): blobs[objectcsid]['restrictions'].append(ispublic)
 
 # A texture is left out of the public core when the images of any object it belongs to are withheld (CSW-1059):
-# an object with a model that names it, or one its own Media record is related to. An object that isn't in the public
+# an object related to a model that names it, public or not, or to its own Media record. An object that isn't in the public
 # core counts too: this script can't tell why it was left out.
 if all_textures:
     textures_of_object = defaultdict(set)
     for texture, objectcsids in objects_of_texture.items():
         for objectcsid in objectcsids:
             textures_of_object[objectcsid].add(texture)
-    for objectcsid in blobs:
-        for model in blobs[objectcsid]['3D_csids']:
-            textures_of_object[objectcsid].update(textures_of_model.get(model, []))
     with open(sys.argv[2], 'r') as METADATA:
         for line in csv.reader(METADATA, delimiter=delim, quoting=csv.QUOTE_NONE, quotechar=chr(255)):
             if line[1] in textures_of_object and not withheld(line):

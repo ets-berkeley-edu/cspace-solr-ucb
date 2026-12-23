@@ -2,7 +2,8 @@
 # d3_texture_csid_ss (CSW-1059): which of the textures named by 3D models reach the public core. The objects: 31 with
 # an unapproved photo too, 32 with two textures (one approved), 33 a US burial, 34 sharing a model with a US burial (35),
 # 36 a texture with no Media record, 37 a texture also related to an object not in the core, 38 a model that isn't
-# approved, 39 a model naming a PDF, 40 culturally affiliated, 41 sharing 31's texture, 42 no media.
+# approved, 39 a model naming a PDF, 40 culturally affiliated, 41 sharing 31's texture, 42 no media,
+# 43 sharing a model with a culturally affiliated object (44), 45 sharing one with a US burial (46) that it isn't approved for.
 merge() { python3 "$REPO/pahma/mergeObjectsAndMediaPAHMA.py" allmedia.csv temp.public.csv "$@"; }
 merge public d6a.csv 3dtextures.tsv > public.txt
 grep '^3D' public.txt
