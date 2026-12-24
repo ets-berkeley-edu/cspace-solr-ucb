@@ -3,7 +3,10 @@ CHANGELOG for cspace-solr-ucb
 OK, it is not a *real* change log, but a list of changes resulting from git log
 sometimes with some human annotation after the fact.
 
-Since 7.1.0-rc3 (not released yet)
+This is version 7.1.0-rc4
+Wed Dec 23 16:16:16 PST 2026
+
+Since 7.1.0-rc3
 - PAHMA: the public core gains one field, d3_texture_csid_ss: the texture
   images that give public 3D models their color (CSW-1059). They stay
   "not approved for the web" and out of blob_ss, so portals don't show them
@@ -15,7 +18,20 @@ Since 7.1.0-rc3 (not released yet)
   first run reads them all, for 10 minutes at most. If it fails, the ETL
   carries on. A new model's texture is listed the day after the model.
 - A texture is left out when the images of any object it belongs to are
-  withheld (burials, human remains, charmstones and the like).
+  withheld (burials, human remains, charmstones and the like), when any of
+  those objects is culturally affiliated, or when one isn't in the public
+  core. An object counts even if the model isn't approved for it.
+- common/serena_refresh.py: the User-Agent gives the repository's new address.
+- New: utilities/etl-pause.sh pauses and unpauses the nightly ETL on a server
+  (CSW-1064), by commenting out its crontab line. redeploy-etl.sh copies it to
+  the home folder, and a redeploy doesn't unpause the ETL. How to use it:
+  docs/pausing-the-etl.md.
+- Botanical Garden: gbif/generate.sh, run by hand to rebuild names.pickle, is
+  fixed (CSW-1063). It keeps the old file until the new one is complete. A full
+  rebuild (8 to 10 hours) hasn't been tried on a server yet. The nightly job
+  doesn't use it.
+- Botanical Garden: two unused scripts are removed from gbif/ (CSW-1051):
+  parseAndInsertCOLParts.py and parseAndInsertTropicosParts.py.
 
 This is version 7.1.0-rc3
 Fri Dec 18 14:49:34 PST 2026
