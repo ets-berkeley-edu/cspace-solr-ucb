@@ -4,7 +4,7 @@ OK, it is not a *real* change log, but a list of changes resulting from git log
 sometimes with some human annotation after the fact.
 
 This is version 7.1.0-rc4
-Wed Dec 23 15:25:20 PST 2026
+Wed Dec 23 16:16:16 PST 2026
 
 Since 7.1.0-rc3
 - PAHMA: the public core gains one field, d3_texture_csid_ss: the texture
@@ -22,6 +22,16 @@ Since 7.1.0-rc3
   those objects is culturally affiliated, or when one isn't in the public
   core. An object counts even if the model isn't approved for it.
 - common/serena_refresh.py: the User-Agent gives the repository's new address.
+- New: utilities/etl-pause.sh pauses and unpauses the nightly ETL on a server
+  (CSW-1064), by commenting out its crontab line. redeploy-etl.sh copies it to
+  the home folder, and a redeploy doesn't unpause the ETL. How to use it:
+  docs/pausing-the-etl.md.
+- Botanical Garden: gbif/generate.sh, run by hand to rebuild names.pickle, is
+  fixed (CSW-1063). It keeps the old file until the new one is complete. A full
+  rebuild (8 to 10 hours) hasn't been tried on a server yet. The nightly job
+  doesn't use it.
+- Botanical Garden: two unused scripts are removed from gbif/ (CSW-1051):
+  parseAndInsertCOLParts.py and parseAndInsertTropicosParts.py.
 
 This is version 7.1.0-rc3
 Fri Dec 18 14:49:34 PST 2026
