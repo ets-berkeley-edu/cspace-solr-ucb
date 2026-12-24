@@ -7,7 +7,7 @@ Tools (mainly shell scripts) to:
 * start and stop the solr service.
 * run the Solr ETL pipelines (but the pipeline scripts themselves are not here: see museum repos)
 
-Currently there are 7 tools, some mature, but mostly unripe, raw, and needy:
+Currently there are 8 tools, some mature, but mostly unripe, raw, and needy:
 
 * scp4solr.sh -- attempts to scp (copy via ssh) the available nightly solr extracts. CAUTION: includes the `internal` extracts!
 * curl4solr.sh --  attempts to cURL the available nightly solr public extracts from the Production server.
@@ -16,6 +16,8 @@ Currently there are 7 tools, some mature, but mostly unripe, raw, and needy:
   Solr. Creates `allcurls.sh`. MUST BE RUN ON AND RTL SERVER where `~APP_USER/logs exists`!
 * allcurls.sh -- (EXAMPLE ONLY!) clears out and refreshes all UCB solr cores (provide you have the input files!)
 * checkstatus.sh -- *on UCB managed servers only* this script checks the ETL logs and counts records in all the solr cores
+* etl-pause.sh -- *on UCB managed servers only* pauses and unpauses the nightly ETL, and says whether it's paused.
+  See [docs/pausing-the-etl.md](../docs/pausing-the-etl.md).
 * checkcores.sh -- pings the admin interface (via cURL and HTTP) to obtain counts for all the solr cores
   on localhost:8983.
 * countSolr8.sh -- if your Solr8 server is running, this script will count the records in the UCB cores.

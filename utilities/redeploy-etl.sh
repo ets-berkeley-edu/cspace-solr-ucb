@@ -50,6 +50,7 @@ fi
 
 cp utilities/o*.sh ${HOME}
 cp utilities/checkstatus.sh ${HOME}
+cp utilities/etl-pause.sh ${HOME}
 cp utilities/set_platform.sh ${HOME}
 
 if [ ! -d ${SOLRETLDIR} ]
