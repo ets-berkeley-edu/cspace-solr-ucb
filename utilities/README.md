@@ -200,7 +200,11 @@ which work just like the config for the rest of the pipelines: just copy
 the right version of the file into home directory (from repo
 `cspace-solr-ucb/cinefiles`).
 
-#### Serena token file (PAHMA, CSW-1027)
+#### Serena token file (PAHMA, CSW-1027; BAMPFA, CSW-1067)
+
+This section describes PAHMA. BAMPFA works the same way, with `bampfa` in place of `pahma`: `oj.bampfa.sh`
+runs the step, its token file is `bampfa.token` and its log is `bampfa.serena.log`. BAMPFA's step skips until
+its token file is installed. Install it only after BAMPFA is turned on in that environment's Serena.
 
 After PAHMA's public refresh, `oj.pahma.sh` runs `common/serena-refresh.sh`, which hands PAHMA's
 servable list to Serena, the new ImageServer. It runs only when all three are true; otherwise it logs

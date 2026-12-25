@@ -16,6 +16,11 @@ python3 "$REPO/common/make_servable_list.py" pahma bad.tsv --docs bad-docs.jsonl
   || echo "bad documents: exit $?"
 [[ -e bad.tsv ]] || echo "bad.tsv not written"
 
-python3 "$REPO/common/make_servable_list.py" bampfa x.tsv --docs docs.jsonl 2>> problems.txt \
+# BAMPFA (CSW-1067): images only; a Blob without its Media record stops the list
+python3 "$REPO/common/make_servable_list.py" bampfa bampfa.tsv --docs bampfa-docs.jsonl
+python3 "$REPO/common/make_servable_list.py" bampfa bampfa-bad.tsv --docs bampfa-bad-docs.jsonl 2>> problems.txt \
+  || echo "bad BAMPFA documents: exit $?"
+
+python3 "$REPO/common/make_servable_list.py" nomuseum x.tsv --docs docs.jsonl 2>> problems.txt \
   || echo "unconfigured museum: exit $?"
 "$REPO/common/make-servable-list.sh" pahma 2>> problems.txt || echo "usage: exit $?"

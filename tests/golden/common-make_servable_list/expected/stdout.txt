@@ -13,5 +13,8 @@ from-solr.tsv: 9 rows from 8 documents of Solr core pahma-public
 from Solr: the same list
 bad documents: exit 1
 bad.tsv not written
+bampfa.tsv: 2 rows from 3 documents of bampfa-docs.jsonl
+  image public: 2
+bad BAMPFA documents: exit 1
 unconfigured museum: exit 2
 usage: exit 2

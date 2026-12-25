@@ -1,0 +1,22 @@
+== public: each document from column 42 on, with the field names
+csid-001 cells match the header
+  42 status_s = Not on view
+  43 blob_ss = blob-a|blob-b
+  44 blobmedia_ss = blob-a:media-a|blob-b:media-b
+  45 datemadestart_i = 1950
+csid-002 cells match the header
+  42 status_s = Not on view
+  43 blob_ss = 
+  44 blobmedia_ss = 
+  45 datemadestart_i = 1950
+== internal: each document from column 42 on, with the field names
+csid-001 cells match the header
+  42 status_s = Not on view
+  43 blob_ss = blob-a|blob-b
+  44 datemadestart_i_s = 1950
+csid-002 cells match the header
+  42 status_s = Not on view
+  43 blob_ss = 
+  44 datemadestart_i_s = 1950
+bampfa public blob column 43
+bampfa internal blob column 43
