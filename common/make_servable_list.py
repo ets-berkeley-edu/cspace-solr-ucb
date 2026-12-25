@@ -36,6 +36,12 @@ MAX_PROBLEMS = 20
 # Per museum: the public core's Blob fields and their kinds, and the placeholder image's Blob CSID.
 # The other museums are added when their merge steps write blobmedia_ss (CSW-1027, sub-task 2).
 MUSEUMS = {
+    # BAMPFA (CSW-1067): images only, and no placeholder: images that aren't public are left out of its public core
+    'bampfa': {
+        'fields': {
+            'blob_ss': 'image',
+        },
+    },
     'pahma': {
         'fields': {
             'blob_ss': 'image',
@@ -98,7 +104,7 @@ def file_docs(path):
 
 
 def access_of(museum, doc, kind):
-    """Today every PAHMA row is public. (Cinefiles' pdf rows will depend on code_s.)"""
+    """Today every row is public, for BAMPFA and PAHMA. (Cinefiles' pdf rows will depend on code_s.)"""
     return 'public'
 
 

@@ -35,10 +35,10 @@ time perl -pe 's/[\r\n]/ /g;s/\@\@/\n/g' b1.csv > blobs.csv
 time perl addStatus.pl ${CORE} 37 38 < d4.csv > metadata.csv
 # make the header
 head -1 metadata.csv > header4Solr.csv
-# add the blob field name to the header (the header already ends with a tab); rewrite objectcsid_s to id (for solr id...)
-perl -i -pe 's/\r//;s/\t/_s\t/g;s/objectcsid_s/id/;s/$/_s\tblob_ss/;s/_ss_s/_ss/g;s/_dt_s/_dt/g;' header4Solr.csv
-# add the blobcsids to the rest of the data
-time perl mergeObjectsAndMedia.pl media.csv metadata.csv > d6.csv
+# add the blob field names to the header (the header already ends with a tab); rewrite objectcsid_s to id (for solr id...)
+perl -i -pe 's/\r//;s/\t/_s\t/g;s/objectcsid_s/id/;s/$/_s\tblob_ss\tblobmedia_ss/;s/_ss_s/_ss/g;s/_dt_s/_dt/g;' header4Solr.csv
+# add the blobcsids to the rest of the data; 'public' also adds blobmedia_ss, for Serena (CSW-1067)
+time perl mergeObjectsAndMedia.pl media.csv metadata.csv public > d6.csv
 # we want to use our "special" solr-friendly header.
 tail -n +2 d6.csv > d7.csv
 cat header4Solr.csv d7.csv > d8.csv

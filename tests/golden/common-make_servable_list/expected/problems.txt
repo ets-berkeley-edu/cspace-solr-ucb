@@ -4,5 +4,7 @@ make_servable_list: bad.tsv not written: 5 problem(s); the first 5:
   document 15: blobmedia_ss value 'c-15' has no ":"
   document 15: Blob c-15 in card_ss has no Media CSID in blobmedia_ss
   Blob CSID 'bad csid' is not 1 to 64 letters, digits and hyphens
-make_servable_list: no servable list configuration for 'bampfa' (configured: pahma)
+make_servable_list: bampfa-bad.tsv not written: 1 problem(s); the first 1:
+  document 4: Blob b-04 in blob_ss has no Media CSID in blobmedia_ss
+make_servable_list: no servable list configuration for 'nomuseum' (configured: bampfa, pahma)
 Usage: make-servable-list.sh <tenant> <output file>
