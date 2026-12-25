@@ -88,7 +88,14 @@ python3 fixfruits.py d7.csv > ${CORE}.metadata.csv
 ##############################################################################
 # obfuscate locations of sensitive accesssions
 ##############################################################################
-perl -ne '@x = split /\t/;if ($x[58] =~ /Restricted/) {@x[38] = "Location Restricted" if  @x[38] ne "" ; @x[22]="Undisclosed"  if  @x[22] ne "";  @x[31]=""}; print join "\t",@x;' ${CORE}.metadata.csv > d8.csv
+# if it can't hide them, stop here and leave the ${CORE} core as it was
+if ! perl hideRestrictedLocations.pl header4Solr.csv ${CORE}.metadata.csv > d8.csv; then
+  rm -f d8.csv
+  MSG="Could not hide restricted locations; refresh aborted, core left untouched. See the ${TENANT} ${CORE} log."
+  echo "${MSG}"
+  echo "${MSG}" | mail -r "cspace-support@lists.berkeley.edu" -s "PROBLEM ${TENANT}-${CORE} nightly solr refresh failed" -- ${SUPPORT_CONTACT}
+  exit 1
+fi
 ##############################################################################
 # add the blob csids
 ##############################################################################
