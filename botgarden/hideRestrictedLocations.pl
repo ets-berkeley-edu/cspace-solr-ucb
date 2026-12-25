@@ -16,6 +16,7 @@ my %replacement = (
   latlong_p        => '',
   latitude_f       => '',
   longitude_f      => '',
+  trscoordinates_s => '',
 );
 
 die "usage: $0 header metadata\n" unless @ARGV == 2;

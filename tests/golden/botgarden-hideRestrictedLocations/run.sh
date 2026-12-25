@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# Restricted accessions lose every location value in the public file; the others keep theirs. Columns are found by
-# name, and a missing column or a row that doesn't match the header stops the refresh.
+# Restricted accessions lose their coordinates, garden bed and verbatim place in the public file; the others keep
+# theirs. Columns are found by name, and a missing column or a row that doesn't match the header stops the refresh.
 hide="$REPO/botgarden/hideRestrictedLocations.pl"
 perl "${hide}" header.csv metadata.csv > out.csv
 
@@ -12,7 +12,7 @@ reverse metadata.csv > metadata.reversed.csv
 perl "${hide}" header.reversed.csv metadata.reversed.csv > out.reversed.csv 2> /dev/null
 reverse out.reversed.csv | cmp - <(perl -pe 's/\r//' out.csv) && echo "same"
 
-for name in accessrestrictions_s latitude_f longitude_f latlong_p; do
+for name in accessrestrictions_s latitude_f longitude_f latlong_p trscoordinates_s; do
   echo "== no ${name} column"
   sed "s/${name}/other_${name}/" header.csv > header.missing.csv
   perl "${hide}" header.missing.csv metadata.csv 2>&1 || echo "stopped"

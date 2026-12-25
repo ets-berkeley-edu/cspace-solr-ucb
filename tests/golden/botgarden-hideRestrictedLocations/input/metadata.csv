@@ -1,6 +1,6 @@
-1	csid-001	Place A	1.5,2.5	Bed 1	Locality A	Unrestricted	1.5	2.5	x
-2	csid-002	Place B	3.5,4.5	Bed 2	Locality B	Restricted	3.5	4.5	
-3	csid-003				Locality C	Restricted	5.5	6.5	x
-4	csid-004					Restricted			
-5	csid-005	Place E	7.5,8.5	Bed 5	Locality E	Dead	7.5	8.5	
-6	csid-006	Place F	9.5,0.5	Bed 6			9.5	0.5	
+1	csid-001	Place A	1.5,2.5	TRS A	Bed 1	Locality A	Unrestricted	1.5	2.5	x
+2	csid-002	Place B	3.5,4.5	TRS B	Bed 2	Locality B	Restricted	3.5	4.5	
+3	csid-003			TRS C		Locality C	Restricted	5.5	6.5	x
+4	csid-004						Restricted			
+5	csid-005	Place E	7.5,8.5		Bed 5	Locality E	Dead	7.5	8.5	
+6	csid-006	Place F	9.5,0.5		Bed 6			9.5	0.5	
