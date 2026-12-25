@@ -1,0 +1,23 @@
+== the columns in another order: the same values are hidden
+same
+== no accessrestrictions_s column
+the header has no column named accessrestrictions_s
+stopped
+== no latitude_f column
+the header has no column named latitude_f
+stopped
+== no longitude_f column
+the header has no column named longitude_f
+stopped
+== no latlong_p column
+the header has no column named latlong_p
+stopped
+== no trscoordinates_s column
+the header has no column named trscoordinates_s
+stopped
+== a row that doesn't match the header
+row 1 has 3 columns, not 11
+stopped
+== no metadata file
+couldn't open metadata file none.csv: No such file or directory
+stopped
